@@ -106,8 +106,8 @@ var SAMPLES = [
 var TKEY = 'recipe-box-theme-v1';
 var THEMES = [
   { id:'default', name:'明亮 · 清爽', emoji:'☀️', note:'浅天蓝配奶油白，明亮清爽', vars:{
-      '--bg':'#D8F1FC','--surface':'#FFFBEF','--surface2':'#EAF6FE','--text':'#30302C','--muted':'#74756D',
-      '--line':'#D3E5EC','--brand':'#FFE278','--brand-soft':'#FFF3C4','--ok':'#91B87A','--danger':'#EE7461',
+      '--bg':'#EAF7FE','--surface':'#FFFBEF','--surface2':'#F4FAFE','--text':'#30302C','--muted':'#74756D',
+      '--line':'#DDEBF1','--brand':'#FFE278','--brand-soft':'#FFF3C4','--ok':'#91B87A','--danger':'#EE7461',
       '--brand-ink':'#30302C','--on-brand':'#30302C','--shadow':'0 2px 6px rgba(48,48,44,.06)',
       '--btn-shadow':'0 2px 0 rgba(130,100,20,.12)' } },
   { id:'night', name:'夜间 · 静蓝', emoji:'🌙', note:'暗色背景，夜里看着舒服', vars:{
@@ -2385,7 +2385,7 @@ function paintFactorSlider(){
   var min = Number(sl.min||0), max = Number(sl.max||1), val = Number(sl.value);
   var pct = max>min ? Math.max(0,Math.min(100,(val-min)/(max-min)*100)) : 0;
   var on = theme.id==='night' ? '#91B87A' : '#91B87A';
-  var off = theme.id==='night' ? '#3D4A54' : '#D8F1FC';
+  var off = theme.id==='night' ? '#3D4A54' : '#EAF7FE';
   sl.style.background = 'linear-gradient(90deg,'+on+' 0%,'+on+' '+pct+'%,'+off+' '+pct+'%,'+off+' 100%)';
 }
 /* 「+」入口菜单：新增食谱 / 导入单篇 / 批量导入 */
