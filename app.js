@@ -661,7 +661,11 @@ function topbarHTML(){
   }else{
     h1='我的'; sub='份量标准与数据备份';
   }
-  return '<div class="row"><div><h1>'+h1+'</h1><div class="sub">'+sub+'</div></div></div>';
+  /* v33 新增食谱入口从右下悬浮 + 挪到标题栏右侧 */
+  var addAct = ui.tab==='recipes'
+    ? '<button type="button" class="act top-add" data-act="add" aria-label="新增食谱">＋</button>'
+    : '';
+  return '<div class="row"><div><h1>'+h1+'</h1><div class="sub">'+sub+'</div></div>'+addAct+'</div>';
 }
 
 function matchQuery(r,q){
@@ -748,7 +752,8 @@ function recipesHTML(){
 }
 function updateRecipeList(){
   var box = document.getElementById('recipeList');
-  if(box) box.innerHTML = recipeListHTML();
+  /* v32 搜索打字时列表重绘不重跑淡入，避免卡片从透明露出底层闪红 */
+  if(box){ box.classList.add('no-fade'); box.innerHTML = recipeListHTML(); }
   var cnt = document.getElementById('cnt');
   if(cnt) cnt.textContent = '找到 '+filteredRecipes().length+' 道菜';
 }
@@ -2489,7 +2494,7 @@ function themeSheetHTML(){
 }
 
 function render(silent){
-  var tb = document.getElementById('tabbar'), fb = document.getElementById('fab');
+  var tb = document.getElementById('tabbar'), fb = document.getElementById('fab'); /* fb 保留兼容：元素已移除时为 null */
   if(ui.share){
     document.getElementById('topbar').innerHTML = '<h1>朋友分享的食谱盒子</h1><div class="sub">只读浏览 · 不会改动对方的任何数据</div>';
     document.getElementById('view').innerHTML = shareHTML();
@@ -2510,7 +2515,7 @@ function render(silent){
   if(ui.tab==='me') paintFactorSlider();
   var tbs = document.querySelectorAll('.tabbar button');
   for(var i=0;i<tbs.length;i++) tbs[i].classList.toggle('on', tbs[i].getAttribute('data-tab')===ui.tab);
-  document.getElementById('fab').classList.toggle('hide', ui.tab!=='recipes');
+  if(fb) fb.classList.toggle('hide', ui.tab!=='recipes');
 }
 
 function openSheet(html){
@@ -2539,20 +2544,28 @@ function closeSheet(){
   ui.detail = null;
   setTimeout(function(){ if(!s.classList.contains('open')) s.innerHTML=''; }, 260);
 }
-/* v23 全局返回：统一处理"返回上一个界面"。
-   优先级：sheet 覆盖层 > 大图/分享等子层 > 记录页子视图 > tab 历史栈 */
+/* v32 返回层级：只有二级/三级界面才有"返回上一级"，一级 tab 页不需要。
+   可返回的层：sheet 覆盖层(二/三级) > 大图 lightbox(三级) > 只读分享页(二级) > 记录页餐厅子视图(二级)。
+   一级 tab 之间不做返回，因此移除了旧的 tabHistory 回退分支。 */
+function canBack(){
+  var s = document.getElementById('sheet');
+  if(s && s.classList.contains('open')) return true;                 /* 二级/三级 sheet */
+  if(ui.lb) return true;                                             /* 三级 大图 */
+  if(ui.share) return true;                                          /* 二级 只读分享 */
+  if(ui.tab==='record' && ui.recSub==='places') return true;         /* 二级 好吃餐厅 */
+  return false;
+}
 function navBack(){
   var s = document.getElementById('sheet');
   /* 1. sheet 打开着 —— 关闭它 */
   if(s && s.classList.contains('open')){ closeAllSwipes(); closeSheet(); return true; }
-  /* 2. 记录页在"好吃餐厅"子视图 —— 回饮食日历 */
+  /* 2. 大图 lightbox —— 关闭 */
+  if(ui.lb){ closeLightbox(); return true; }
+  /* 3. 只读分享页 —— 返回我的盒子 */
+  if(ui.share){ shareLeave(); return true; }
+  /* 4. 记录页在"好吃餐厅"子视图 —— 回饮食日历 */
   if(ui.tab==='record' && ui.recSub==='places'){ ui.recSub='cal'; window.scrollTo(0,0); render(); return true; }
-  /* 3. tab 历史栈 —— 回上一个去过的 tab */
-  if(ui.tabHistory && ui.tabHistory.length>1){
-    ui.tabHistory.pop();
-    var prev = ui.tabHistory[ui.tabHistory.length-1];
-    ui.tab = prev; window.scrollTo(0,0); render(); return true;
-  }
+  /* 一级 tab 页：不返回 */
   return false;
 }
 
@@ -3203,6 +3216,7 @@ function closeSwipe(wrap){
   if(!wrap) return;
   var card = wrap.querySelector('.card');
   if(card){ card.style.transform=''; card.classList.remove('swiped'); }
+  wrap.classList.remove('swiped');
   if(openSwipeWrap===wrap) openSwipeWrap=null;
 }
 function closeAllSwipes(){
@@ -3217,10 +3231,13 @@ function initSwipe(){
     if(e.touches.length!==1) return;
     var t = e.touches[0];
     var sheetOpen = document.getElementById('sheet').classList.contains('open');
-    /* A) 左边缘起手 → 候选「返回」手势（任何界面，包括 sheet 之上） */
+    /* A) 左边缘起手 → 候选「返回」手势；仅二级/三级界面可返回（v32）
+       一级 tab 页不启动返回手势，避免整页跟着手指滑动 */
     if(t.clientX < 30){
-      backState = { x0:t.clientX, y0:t.clientY, locked:null, moved:false };
-      swipeState = null;
+      if(canBack()){
+        backState = { x0:t.clientX, y0:t.clientY, locked:null, moved:false };
+        swipeState = null;
+      }
       return;
     }
     if(sheetOpen) return;           /* sheet 内除边缘外不处理卡片删除 */
@@ -3300,6 +3317,7 @@ function initSwipe(){
     if(shouldOpen && openSwipeWrap && openSwipeWrap!==s.wrap) closeSwipe(openSwipeWrap);
     s.card.style.transform = shouldOpen ? ('translateX(-'+SWIPE_W+'px)') : '';
     s.card.classList.toggle('swiped', shouldOpen);
+    s.wrap.classList.toggle('swiped', shouldOpen);
     openSwipeWrap = shouldOpen ? s.wrap : null;
     if(s.moved){ e.preventDefault(); }
   }, {passive:false});
