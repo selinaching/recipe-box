@@ -105,9 +105,9 @@ var SAMPLES = [
    vars 中未列出的变量继承 styles.css :root。字体统一用系统字体，不加载外部字体。 */
 var TKEY = 'recipe-box-theme-v1';
 var THEMES = [
-  { id:'default', name:'明亮 · 清爽', emoji:'☀️', note:'浅天蓝配奶油白，明亮清爽', vars:{
-      '--bg':'#EAF7FE','--surface':'#FFFBEF','--surface2':'#F4FAFE','--text':'#30302C','--muted':'#74756D',
-      '--line':'#DDEBF1','--brand':'#FFE278','--brand-soft':'#FFF3C4','--ok':'#91B87A','--danger':'#EE7461',
+  { id:'default', name:'明亮 · 暖白', emoji:'☀️', note:'暖白配奶油白，柔和清爽', vars:{
+      '--bg':'#F7F2E9','--surface':'#FFFBEF','--surface2':'#F0EADC','--text':'#30302C','--muted':'#74756D',
+      '--line':'#E4DAC9','--brand':'#FFE278','--brand-soft':'#FFF3C4','--ok':'#91B87A','--danger':'#EE7461',
       '--brand-ink':'#30302C','--on-brand':'#30302C','--shadow':'0 2px 6px rgba(48,48,44,.06)',
       '--btn-shadow':'0 2px 0 rgba(130,100,20,.12)' } },
   { id:'night', name:'夜间 · 静蓝', emoji:'🌙', note:'暗色背景，夜里看着舒服', vars:{
@@ -620,7 +620,8 @@ ui = { tab:'recipes', q:'', food:'全部', sub:'全部', method:'全部', onlyFa
        catTab:'food', imp:null, lb:null, cookHist:false,
        recSub:'cal', placeQ:'', placeStatus:'all', placeTag:'全部', placeSort:'score',
        placeForm:null, placeDetail:null, pcfgTab:'tag', placeRandom:{}, share:null,
-       nutriWeek:todayKey(), kbKey:'protein', kbView:'nutrient', spiceOpen:null,
+       nutriWeek:todayKey(), kbKey:'protein', kbView:'nutrient', spiceOpen:null, washOpen:null,
+       meNoteOpen:{},
        tabHistory:['recipes'] };
 cloud = loadCloud();
 theme = loadTheme();
@@ -652,6 +653,8 @@ function topbarHTML(){
   }else if(ui.tab==='knowledge'){
     if(ui.kbView==='spice'){
       h1='调味料图鉴'; sub='5 类调味料 · 分类与常见用法';
+    }else if(ui.kbView==='wash'){
+      h1='清洗蔬果'; sub='6 类食材 · 照着步骤洗干净';
     }else{
       h1='营养知识'; sub='常见营养素的每100g含量速查';
     }
@@ -980,6 +983,27 @@ var SPICES = [
   {id:'cumin', name:'孜然', cat:'aromatic', art:'cumin', use:'香气浓烈，烤羊肉、烧烤、炒土豆的标志性香料。', tip:'粒状小火炒香再下料，或磨成粉出锅前撒；别炒糊会发苦。'},
   {id:'sesampaste', name:'芝麻酱', cat:'umami', art:'sesampaste', use:'醇厚芝麻香，拌面、火锅蘸料、凉拌菜的灵魂。', tip:'先用温水澥开再调，直接加冷水会结块；易分层，吃前搅匀。'}
 ];
+/* v30 清洗蔬果知识卡片：按类别给出可操作的清洗步骤 */
+var WASH_GUIDE = [
+  { id:'leaf', e:'🥬', name:'叶菜类', ex:'生菜 · 菠菜 · 小白菜 · 油麦菜',
+    steps:['先摘掉黄叶、根部泥沙，逐片分开。','叶片泡在清水里 5–10 分钟，让泥沙沉底。','换水后再逐片用流动水冲洗叶背。','洗完沥干再切，避免切后久泡流失营养。'],
+    tip:'先洗后切，别切完再泡。' },
+  { id:'fruit', e:'🍎', name:'瓜果类', ex:'苹果 · 梨 · 黄瓜 · 番茄',
+    steps:['整颗用流动水搓洗表皮 20 秒以上。','果蒂、凹陷处用指尖或软刷重点洗。','带皮吃的优先选择可生食级，或削皮。','洗后再去皮/切，避免刀把表面脏带进果肉。'],
+    tip:'打蜡的水果搓洗或削皮即可，不必用洗洁精。' },
+  { id:'berry', e:'🍓', name:'浆果类', ex:'草莓 · 蓝莓 · 葡萄 · 樱桃',
+    steps:['草莓不要先摘蒂，整颗冲洗后再去蒂，防止污水进果。','蓝莓、葡萄轻柔搓洗，别把果肉捏破。','可用淡淀粉水轻泡片刻再冲净，随后立即沥干。','洗好的浆果尽快吃，不宜久放。'],
+    tip:'浆果娇嫩，现洗现吃最好。' },
+  { id:'root', e:'🥕', name:'根茎类', ex:'胡萝卜 · 土豆 · 红薯 · 山药',
+    steps:['先用流水冲掉表面泥土。','用软毛刷刷洗表皮沟壑处。','土豆发芽、发绿的部分要挖掉或整颗丢弃。','需要去皮的洗净后再削，削皮刀别把泥带进果肉。'],
+    tip:'土豆发绿、发芽含龙葵素，务必去除。' },
+  { id:'flower', e:'🥦', name:'花菜类', ex:'西兰花 · 菜花 · 抱子甘蓝',
+    steps:['切成小朵，便于洗到缝隙。','淡盐水泡 5–10 分钟，帮助虫卵浮出。','流动水冲洗花冠，缝隙处多冲几下。','焯水 1–2 分钟后再烹调更放心。'],
+    tip:'缝隙容易藏虫，掰小朵是关键。' },
+  { id:'other', e:'🍄', name:'菌菇 · 其他', ex:'香菇 · 金针菇 · 玉米 · 辣椒',
+    steps:['菌菇用湿布擦或快速冲洗，别长时间泡水。','金针菇切掉根部再冲洗、沥干。','玉米剥去外皮和须，流水冲洗穗面。','辣椒、茄子蒂部凹陷处重点搓洗。'],
+    tip:'菌菇吸水会变软、易坏，快洗快沥干。' }
+];
 function kbCurrent(){
   var k = ui.kbKey;
   for(var i=0;i<NUTRIENT_KB.length;i++) if(NUTRIENT_KB[i].key===k) return NUTRIENT_KB[i];
@@ -987,10 +1011,12 @@ function kbCurrent(){
 }
 function knowledgeHTML(){
   var seg = '<div class="rec-sub kb-view-sub">'+
-    '<button type="button" data-act="kb-view" data-v="nutrient" class="'+(ui.kbView!=='spice'?'on':'')+'">营养成分</button>'+
+    '<button type="button" data-act="kb-view" data-v="nutrient" class="'+(ui.kbView==='nutrient'?'on':'')+'">营养成分</button>'+
     '<button type="button" data-act="kb-view" data-v="spice" class="'+(ui.kbView==='spice'?'on':'')+'">调味料图鉴</button>'+
+    '<button type="button" data-act="kb-view" data-v="wash" class="'+(ui.kbView==='wash'?'on':'')+'">清洗蔬果</button>'+
   '</div>';
   if(ui.kbView==='spice') return seg + seasoningHTML();
+  if(ui.kbView==='wash') return seg + washHTML();
   var cur = kbCurrent();
   var chips = NUTRIENT_KB.map(function(g){
     return '<button type="button" class="chip '+(g.key===cur.key?'on':'')+'" data-act="kb-tab" data-v="'+g.key+'">'+esc(g.label)+'</button>';
@@ -1034,8 +1060,22 @@ function seasoningHTML(){
       '<div class="spice-grid">'+cards+'</div>'+
     '</div>';
   }).join('');
-  return '<div class="spice-intro">点每样调味料看「用法」，从分类到用途一次搞懂。</div>'+groups+
+  return groups+
     '<div class="kb-src-spice">手绘图标为示意图 · 用途为常见做法，具体用法因菜而异</div>';
+}
+/* v30 清洗蔬果：卡片式，点卡片展开/收起步骤 */
+function washHTML(){
+  var cards = WASH_GUIDE.map(function(w){
+    var open = ui.washOpen===w.id;
+    var steps = open ? '<ol class="wash-steps">'+w.steps.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ol>'+
+      (w.tip?'<div class="wash-tip">✓ '+esc(w.tip)+'</div>':'') : '';
+    return '<div class="wash-card'+(open?' open':'')+'" data-act="wash-toggle" data-v="'+w.id+'">'+
+      '<div class="wash-head"><span class="wash-ico">'+w.e+'</span>'+
+        '<span class="wash-meta"><b>'+esc(w.name)+'</b><small>'+esc(w.ex)+'</small></span>'+
+        '<span class="wash-more">'+(open?'收起':'步骤')+'</span></div>'+
+      steps+'</div>';
+  }).join('');
+  return '<div class="wash-grid">'+cards+'</div>';
 }
 /* ================= 好吃餐厅（v12） ================= */
 function placeCfg(){
@@ -1119,8 +1159,7 @@ function placeListHTML(){
   var arr = filteredPlaces();
   if(!arr.length){
     var why = state.places.length ? '当前筛选下没有餐厅' : '还没收藏餐厅';
-    return '<div class="empty slim"><div class="big">🍽️</div><h3>'+why+'</h3>'+
-      '<p>把吃过的好店、想去的店都收进来<br>打标签、按不同方面评星，约人时一眼就能挑</p></div>';
+    return '<div class="empty slim"><div class="big">🍽️</div><h3>'+why+'</h3></div>';
   }
   return arr.map(placeCardHTML).join('');
 }
@@ -1143,8 +1182,7 @@ function placesHTML(){
     '<div class="chips compact">'+tags+'</div>'+
     '<div class="place-sort"><span id="placeCount">'+filteredPlaces().length+' 家</span>'+
       '<select class="field" id="placeSortSel">'+sorts+'</select></div>'+
-    '<div id="placeList">'+placeListHTML()+'</div>'+
-    '<div class="hint">综合分 = 各评分维度的平均分（没评的维度不算）。点星星可以改分，再点同一颗可清零；标签和评分维度都能自己增减、改名。</div>';
+    '<div id="placeList">'+placeListHTML()+'</div>';
 }
 function updatePlaceList(){
   var box = document.getElementById('placeList');
@@ -1255,10 +1293,8 @@ function placeFormHTML(){
         '<button type="button" class="mini-add" data-act="place-config">＋ 增减 / 改名评分维度</button></div>'+
       '<div class="form-group"><label>封面图</label><div class="pick-chips">'+modes+'</div>'+
         '<div class="pf-imgs">'+imgs+'</div>'+
-        '<button type="button" class="btn" style="width:100%" data-act="place-img-pick">＋ 添加图片（最多 6 张）</button>'+
-        '<div class="hint tight">选「指定一张」后点照片上的「设为主图」；选「随机换」后每次进餐厅页会随机挑一张，卡片上的 🎲 可以立刻换一张。</div></div>'+
-      '<div class="form-group"><label>没有照片时显示的图标</label><div class="ph-picker">'+phOpts+'</div>'+
-        '<div class="hint tight">还没上传照片时，列表卡片显示这个图标；也可以直接上传一张照片当封面。</div></div>'+
+        '<button type="button" class="btn" style="width:100%" data-act="place-img-pick">＋ 添加图片（最多 6 张）</button></div>'+
+      '<div class="form-group"><label>没有照片时显示的图标</label><div class="ph-picker">'+phOpts+'</div></div>'+
       '<div class="form-group"><label>我的评语</label><textarea class="field" id="pf-review" rows="4" placeholder="哪道菜好吃、适合和谁去、要不要订位…">'+esc(f.review||'')+'</textarea></div>'+
       '<div class="form-group"><label>地图 / 点评链接（选填）</label><input class="field" id="pf-link" placeholder="https://…" value="'+esc(f.link||'')+'"></div>'+
       '<button type="button" class="btn-block" data-act="place-save" data-id="'+esc(f.id)+'">保存餐厅</button>'+
@@ -1269,7 +1305,7 @@ function placeSetScore(dim, n){
   var f = ui.placeForm; if(!f) return;
   if(!f.scores) f.scores = {};
   f.scores[dim] = (Number(f.scores[dim])===n) ? 0 : n;
-  openSheet(placeFormHTML());
+  rerenderSheet(placeFormHTML());
 }
 function placeToggleTag(t){
   syncPlaceForm();
@@ -1277,7 +1313,7 @@ function placeToggleTag(t){
   if(!Array.isArray(f.tags)) f.tags = [];
   var i = f.tags.indexOf(t);
   if(i>-1) f.tags.splice(i,1); else f.tags.push(t);
-  openSheet(placeFormHTML());
+  rerenderSheet(placeFormHTML());
 }
 function placeAddTag(){
   syncPlaceForm();
@@ -1290,7 +1326,7 @@ function placeAddTag(){
     if(!Array.isArray(ui.placeForm.tags)) ui.placeForm.tags=[];
     if(ui.placeForm.tags.indexOf(t)<0) ui.placeForm.tags.push(t);
   }
-  openSheet(placeFormHTML());
+  rerenderSheet(placeFormHTML());
   toast('标签「'+t+'」已加上');
 }
 function pickPlaceImages(){
@@ -1308,7 +1344,7 @@ function pickPlaceImages(){
       compressImage(file, function(data){
         if(data && ui.placeForm) ui.placeForm.images.push({id:uid(), data:data});
         n++;
-        if(n===pending.length){ openSheet(placeFormHTML()); toast('图片已加入'); }
+        if(n===pending.length){ rerenderSheet(placeFormHTML()); toast('图片已加入'); }
       });
     });
   };
@@ -1370,7 +1406,7 @@ function pcfgAdd(){
   var list = ui.pcfgTab==='tag' ? placeTags() : placeDims();
   if(list.indexOf(v)>-1){ toast('已经有这个名字了'); return; }
   list.push(v); save();
-  openSheet(placeConfigSheetHTML()); toast('已添加「'+v+'」');
+  rerenderSheet(placeConfigSheetHTML()); toast('已添加「'+v+'」');
 }
 function pcfgDel(i){
   var isTag = ui.pcfgTab==='tag';
@@ -1382,7 +1418,7 @@ function pcfgDel(i){
     if(isTag) p.tags = (p.tags||[]).filter(function(t){ return t!==old; });
     else if(p.scores) delete p.scores[old];
   });
-  save(); openSheet(placeConfigSheetHTML()); toast('已删除「'+old+'」');
+  save(); rerenderSheet(placeConfigSheetHTML()); toast('已删除「'+old+'」');
 }
 function pcfgRename(el){
   var i = Number(el.getAttribute('data-pcfg-i'));
@@ -1390,7 +1426,7 @@ function pcfgRename(el){
   var list = isTag ? placeTags() : placeDims();
   var old = list[i], nv = (el.value||'').trim();
   if(nv===old || !nv || list.indexOf(nv)>-1){
-    openSheet(placeConfigSheetHTML());
+    rerenderSheet(placeConfigSheetHTML());
     if(nv && nv!==old) toast('名字重复了');
     return;
   }
@@ -1399,7 +1435,7 @@ function pcfgRename(el){
     if(isTag) p.tags = (p.tags||[]).map(function(t){ return t===old ? nv : t; });
     else if(p.scores && p.scores[old]!==undefined){ p.scores[nv]=p.scores[old]; delete p.scores[old]; }
   });
-  save(); openSheet(placeConfigSheetHTML()); toast('已改成「'+nv+'」');
+  save(); rerenderSheet(placeConfigSheetHTML()); toast('已改成「'+nv+'」');
 }
 /* ================= /好吃餐厅 ================= */
 
@@ -2331,6 +2367,13 @@ function closeLightbox(){
   if(lb){ lb.classList.remove('open'); lb.innerHTML=''; lb.setAttribute('aria-hidden','true'); }
   ui.lb = null;
 }
+/* 可折叠说明：标题可点开/收起，默认收起（v30）。key 存 ui.meNoteOpen */
+function meNoteHTML(key, title, text){
+  var open = !!(ui.meNoteOpen && ui.meNoteOpen[key]);
+  return '<button type="button" class="section-title fold-head'+(open?' open':'')+'" data-act="me-note" data-v="'+key+'" aria-expanded="'+open+'">'+
+      '<span>'+esc(title)+'</span><span class="fold-arrow">'+(open?'收起':'展开')+' ›</span></button>'+
+    (open ? '<div class="note">'+text+'</div>' : '');
+}
 function meHTML(){
   var fav = state.recipes.filter(function(r){return r.favorite;}).length;
   var left = state.checklist.filter(function(x){return !x.done;}).length;
@@ -2370,10 +2413,8 @@ function meHTML(){
     '<div class="panel"><div class="setting-row" data-act="theme-open"><div>换肤<small>挑一套配色，一键切换整个 App 的外观</small></div><span class="go">'+(themeById(theme.id)||THEMES[0]).emoji+' '+(themeById(theme.id)||THEMES[0]).name+' ›</span></div></div>'+
     '<div class="section-title">分类管理</div>'+
     '<div class="panel"><div class="setting-row" data-act="cat-manage"><div>编辑食材分类与制作方式<small>大类、细分、做法都能自己增减和改名</small></div><span class="go">管理 ›</span></div></div>'+
-    '<div class="section-title">分类说明</div>'+
-    '<div class="note">每道菜可以同时挂多个食材分类（大类 / 细分，如「猪肉 / 五花肉」）和多个制作方式（如「电饭锅」「煎炸」）。两个维度可叠加筛选。</div>'+
-    '<div class="section-title">关于数据</div>'+
-    '<div class="note">默认只保存在当前设备的浏览器里。开启上面的 GitHub 云同步后，数据会存进你自己的私有 Gist，所有设备读写同一份；分享链接是只读的，拿到的人改不了你的数据。清理浏览器数据会清掉本机记录和 Token，建议偶尔导出一份备份。</div>'+
+    meNoteHTML('cat','分类说明','每道菜可以同时挂多个食材分类（大类 / 细分，如「猪肉 / 五花肉」）和多个制作方式（如「电饭锅」「煎炸」）。两个维度可叠加筛选。')+
+    meNoteHTML('data','关于数据','默认只保存在当前设备的浏览器里。开启上面的 GitHub 云同步后，数据会存进你自己的私有 Gist，所有设备读写同一份；分享链接是只读的，拿到的人改不了你的数据。清理浏览器数据会清掉本机记录和 Token，建议偶尔导出一份备份。')+
     '<div class="section-title">危险操作</div>'+
     '<div class="panel"><div class="setting-row" data-act="wipe"><div style="color:var(--danger)">清空全部数据<small>食谱、清单和记录都会被删除</small></div><span class="go">清空 ›</span></div></div>';
 }
@@ -2385,7 +2426,7 @@ function paintFactorSlider(){
   var min = Number(sl.min||0), max = Number(sl.max||1), val = Number(sl.value);
   var pct = max>min ? Math.max(0,Math.min(100,(val-min)/(max-min)*100)) : 0;
   var on = theme.id==='night' ? '#91B87A' : '#91B87A';
-  var off = theme.id==='night' ? '#3D4A54' : '#EAF7FE';
+  var off = theme.id==='night' ? '#3D4A54' : '#F0EADC';
   sl.style.background = 'linear-gradient(90deg,'+on+' 0%,'+on+' '+pct+'%,'+off+' '+pct+'%,'+off+' 100%)';
 }
 /* 「+」入口菜单：新增食谱 / 导入单篇 / 批量导入 */
@@ -2447,7 +2488,7 @@ function themeSheetHTML(){
     '</div>';
 }
 
-function render(){
+function render(silent){
   var tb = document.getElementById('tabbar'), fb = document.getElementById('fab');
   if(ui.share){
     document.getElementById('topbar').innerHTML = '<h1>朋友分享的食谱盒子</h1><div class="sub">只读浏览 · 不会改动对方的任何数据</div>';
@@ -2459,6 +2500,8 @@ function render(){
   if(tb) tb.classList.remove('hide');
   document.getElementById('topbar').innerHTML = topbarHTML();
   var v = document.getElementById('view');
+  /* v31 就地刷新（卡片展开/收起）不重跑整页淡入，避免闪动 */
+  v.classList.toggle('no-fade', !!silent);
   v.innerHTML = ui.tab==='recipes' ? recipesHTML() :
                 ui.tab==='list' ? listHTML() :
                 ui.tab==='record' ? recordHTML() :
@@ -2477,6 +2520,16 @@ function openSheet(html){
   s.setAttribute('aria-hidden','false');
   document.body.style.overflow = 'hidden';
   var b = s.querySelector('.sheet-body'); if(b) b.scrollTop = 0;
+}
+/* sheet 已打开时的就地重绘：保留 .sheet-body 滚动位置，
+   避免每点一次评分星星/标签/图片就跳回顶部（v30 修复） */
+function rerenderSheet(html){
+  var s = document.getElementById('sheet');
+  var b = s.querySelector('.sheet-body');
+  var top = b ? b.scrollTop : 0;
+  s.innerHTML = html;
+  b = s.querySelector('.sheet-body');
+  if(b) b.scrollTop = top;
 }
 function closeSheet(){
   var s = document.getElementById('sheet');
@@ -3281,8 +3334,9 @@ document.addEventListener('click', function(e){
   /* ---- v12 好吃餐厅 ---- */
   if(act==='rec-sub'){ ui.recSub = v; if(v==='places') ui.placeRandom={}; window.scrollTo(0,0); render(); return; }
   if(act==='kb-tab'){ ui.kbKey=v; render(); window.scrollTo(0,0); return; }
-  if(act==='kb-view'){ ui.kbView=v; ui.spiceOpen=null; render(); window.scrollTo(0,0); return; }
-  if(act==='spice-toggle'){ ui.spiceOpen = (ui.spiceOpen===v?null:v); render(); return; }
+  if(act==='kb-view'){ ui.kbView=v; ui.spiceOpen=null; ui.washOpen=null; render(); window.scrollTo(0,0); return; }
+  if(act==='spice-toggle'){ ui.spiceOpen = (ui.spiceOpen===v?null:v); render(true); return; }
+  if(act==='wash-toggle'){ ui.washOpen = (ui.washOpen===v?null:v); render(true); return; }
   if(act==='place-open'){ openPlaceDetail(id); return; }
   if(act==='place-add'){ openPlaceForm(null); return; }
   if(act==='place-edit'){ openPlaceForm(id); return; }
@@ -3290,7 +3344,7 @@ document.addEventListener('click', function(e){
   if(act==='place-del'){ deletePlace(id); return; }
   if(act==='place-status-f'){ ui.placeStatus=v; render(); return; }
   if(act==='place-tag-f'){ ui.placeTag=v; render(); return; }
-  if(act==='place-form-status'){ syncPlaceForm(); if(ui.placeForm){ ui.placeForm.status=v; openSheet(placeFormHTML()); } return; }
+  if(act==='place-form-status'){ syncPlaceForm(); if(ui.placeForm){ ui.placeForm.status=v; rerenderSheet(placeFormHTML()); } return; }
   if(act==='place-star'){ placeSetScore(el.getAttribute('data-dim'), Number(v)); return; }
   if(act==='place-tag-toggle'){ placeToggleTag(v); return; }
   if(act==='place-tag-new'){ placeAddTag(); return; }
@@ -3301,19 +3355,19 @@ document.addEventListener('click', function(e){
       var gone = ui.placeForm.images.splice(Number(idx),1)[0];
       if(gone && gone.id===ui.placeForm.coverId){ ui.placeForm.coverId=''; ui.placeForm.coverMode='first'; }
     }
-    openSheet(placeFormHTML()); return;
+    rerenderSheet(placeFormHTML()); return;
   }
-  if(act==='place-cover-mode'){ syncPlaceForm(); if(ui.placeForm){ ui.placeForm.coverMode=v; openSheet(placeFormHTML()); } return; }
+  if(act==='place-cover-mode'){ syncPlaceForm(); if(ui.placeForm){ ui.placeForm.coverMode=v; rerenderSheet(placeFormHTML()); } return; }
   if(act==='place-cover-pick'){
     syncPlaceForm();
     if(ui.placeForm){
       var cim=(ui.placeForm.images||[])[Number(idx)];
       if(cim){ ui.placeForm.coverMode='pick'; ui.placeForm.coverId=cim.id; }
-      openSheet(placeFormHTML());
+      rerenderSheet(placeFormHTML());
     }
     return;
   }
-  if(act==='place-ph'){ syncPlaceForm(); if(ui.placeForm){ ui.placeForm.ph=v; openSheet(placeFormHTML()); } return; }
+  if(act==='place-ph'){ syncPlaceForm(); if(ui.placeForm){ ui.placeForm.ph=v; rerenderSheet(placeFormHTML()); } return; }
   if(act==='place-reroll'){
     if(!ui.placeRandom) ui.placeRandom={};
     var rp=placeById(id), n=rp?(rp.images||[]).length:0;
@@ -3327,7 +3381,7 @@ document.addEventListener('click', function(e){
   }
   if(act==='place-img-open'){ var pp=placeById(id); if(pp && (pp.images||[])[Number(idx)]) openLightbox(pp.images, Number(idx)); return; }
   if(act==='place-config'){ if(document.getElementById('pf-name')) syncPlaceForm(); else ui.placeForm=null; ui.pcfgTab='tag'; openSheet(placeConfigSheetHTML()); return; }
-  if(act==='pcfg-tab'){ ui.pcfgTab=v; openSheet(placeConfigSheetHTML()); return; }
+  if(act==='pcfg-tab'){ ui.pcfgTab=v; rerenderSheet(placeConfigSheetHTML()); return; }
   if(act==='pcfg-add'){ pcfgAdd(); return; }
   if(act==='pcfg-del'){ pcfgDel(Number(idx)); return; }
 
@@ -3531,6 +3585,11 @@ document.addEventListener('click', function(e){
   if(act==='clear-all'){
     if(confirm('清空整个购物清单？')){ state.checklist=[]; save(); render(); toast('清单已清空'); }
     return;
+  }
+  /* ---- v30 我的页说明折叠 ---- */
+  if(act==='me-note'){
+    if(!ui.meNoteOpen) ui.meNoteOpen = {};
+    ui.meNoteOpen[v] = !ui.meNoteOpen[v]; render(); return;
   }
   /* ---- v25 换肤 ---- */
   if(act==='theme-open'){ openSheet(themeSheetHTML()); return; }
