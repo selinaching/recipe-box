@@ -18,6 +18,9 @@ ul,ol{margin:0;padding:0;list-style:none}
 .topbar .sub{font-size:12px;color:var(--muted);margin-top:2px}
 .topbar .row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .topbar .act{font-size:14px;color:var(--brand-ink,var(--brand));padding:8px 4px;min-height:40px}
+/* v33 标题栏右侧新增食谱按钮：黄底细描边，44px 触控区 */
+.topbar .top-add{flex:0 0 auto;width:44px;height:44px;min-height:44px;border-radius:12px;background:var(--brand);color:var(--on-brand,#30302C);border:1px solid var(--brand-ink,var(--brand));font-size:26px;font-weight:300;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:var(--btn-shadow,0 2px 0 rgba(130,100,20,.12));transition:transform .12s ease-out,box-shadow .13s ease-out}
+.topbar .top-add:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(130,100,20,.1)}
 .view{padding:4px 16px calc(env(safe-area-inset-bottom) + 108px)}
 .tabbar{position:fixed;bottom:0;left:0;right:0;z-index:30;max-width:640px;margin:0 auto;display:flex;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar button{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:10px;padding:6px 0;background:transparent;transition:color .18s ease-out,transform .12s ease-out}
@@ -533,7 +536,10 @@ textarea.field.mono{min-height:92px;resize:vertical;line-height:1.5}
 .wash-tip{margin-top:12px;font-size:12px;color:var(--brand-ink,var(--brand));background:var(--brand-soft);border-radius:9px;padding:8px 10px;line-height:1.5}
 
 /* ============ v22 微信式右滑删除 ============ */
-.swipe-wrap{position:relative;overflow:hidden;border-radius:var(--radius);margin-bottom:11px;background:var(--danger)}
+/* v32 底色默认透明：卡片淡入时不再透出红色（修复打字搜索闪红）；
+   只有真正左滑展开(.swiped)时才露出红色删除底 */
+.swipe-wrap{position:relative;overflow:hidden;border-radius:var(--radius);margin-bottom:11px;background:transparent}
+.swipe-wrap.swiped{background:var(--danger)}
 .swipe-wrap .card{margin-bottom:0;border-radius:var(--radius);transition:transform .22s ease;will-change:transform;touch-action:pan-y}
 .swipe-del{position:absolute;top:0;right:0;bottom:0;width:82px;border:0;background:var(--danger);color:#fff;font-size:15px;font-weight:600;letter-spacing:2px;border-radius:0;z-index:0}
 .swipe-del:active{background:#a93226}
@@ -605,6 +611,8 @@ button:focus-visible,.setting-row:focus-visible{outline:2px solid #8FCBE8;outlin
 .sheet-body>*{animation:v26FadeIn .18s ease-out both}
 /* 结果列表局部淡入，避免整页反复跳动 */
 #recipeList .card{animation:v26FadeIn .18s ease-out both}
+/* v32 搜索打字重绘时禁用卡片淡入，杜绝透出底层红色 */
+#recipeList.no-fade .card{animation:none}
 /* 收藏过渡已在 .fav 定义（颜色 180ms + 按压 120ms） */
 /* 勾选：对勾与删除线随真实状态过渡 */
 .check-box,.check-main{transition:color .18s ease-out,background-color .18s ease-out,border-color .18s ease-out,text-decoration-color .18s ease-out}
