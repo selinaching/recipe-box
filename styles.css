@@ -1,6 +1,6 @@
 :root{
-  --bg:#EAF7FE; --surface:#FFFBEF; --surface2:#F4FAFE; --text:#30302C; --muted:#74756D;
-  --line:#DDEBF1; --brand:#FFE278; --brand-soft:#FFF3C4; --ok:#91B87A; --danger:#EE7461;
+  --bg:#F7F2E9; --surface:#FFFBEF; --surface2:#F0EADC; --text:#30302C; --muted:#74756D;
+  --line:#E4DAC9; --brand:#FFE278; --brand-soft:#FFF3C4; --ok:#91B87A; --danger:#EE7461;
   --brand-ink:#30302C; --on-brand:#30302C;
   --shadow:0 2px 6px rgba(48,48,44,.06); --btn-shadow:0 2px 0 rgba(130,100,20,.12); --radius:16px;
 }
@@ -54,6 +54,11 @@ ul,ol{margin:0;padding:0;list-style:none}
 .empty button{margin-top:18px;background:var(--brand);color:var(--on-brand,#fff);border-radius:12px;padding:11px 22px;font-size:14px;font-weight:600}
 .section-title{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px;font-size:15px;font-weight:600}
 .section-title .link{font-size:13px;color:var(--brand-ink,var(--brand));font-weight:400;min-height:36px;display:flex;align-items:center}
+/* v30 可折叠说明标题 */
+.fold-head{width:100%;min-height:44px;text-align:left;color:var(--text);background:transparent;padding:6px 0}
+.fold-arrow{font-size:12px;font-weight:400;color:var(--muted);transition:color .18s ease-out}
+.fold-head:active .fold-arrow,.fold-head.open .fold-arrow{color:var(--brand-ink,var(--brand))}
+.fold-head:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
 .check-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);min-height:50px}
 .check-row:last-child{border-bottom:0}
@@ -509,6 +514,23 @@ textarea.field.mono{min-height:92px;resize:vertical;line-height:1.5}
 .spice-info em{font-size:11px;color:var(--brand-ink,var(--brand));font-style:normal;line-height:1.5;background:var(--brand-soft);border-radius:8px;padding:7px 8px;margin-top:3px;text-align:left}
 .spice-more{position:absolute;top:8px;right:8px;font-size:10px;color:var(--brand-ink,var(--brand));background:var(--brand-soft);padding:2px 7px;border-radius:999px}
 .kb-src-spice{font-size:11px;color:var(--muted);line-height:1.6;margin-top:6px;text-align:center}
+/* v30 清洗蔬果卡片 */
+.wash-intro{font-size:12.5px;color:var(--muted);line-height:1.7;margin:2px 2px 16px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.wash-intro b{color:var(--brand-ink,var(--brand));font-weight:600}
+.wash-grid{display:flex;flex-direction:column;gap:12px}
+.wash-card{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:14px 14px 13px;box-shadow:var(--shadow);transition:border-color .18s ease-out,transform .12s ease-out}
+.wash-card:active{transform:translateY(1px)}
+.wash-card.open{border-color:var(--brand-ink,var(--brand))}
+.wash-head{display:flex;align-items:center;gap:12px;min-height:48px}
+.wash-ico{width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1}
+.wash-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wash-meta b{font-size:15px;color:var(--text);font-weight:700}
+.wash-meta small{font-size:11.5px;color:var(--muted);line-height:1.5}
+.wash-more{font-size:11px;color:var(--brand-ink,var(--brand));background:var(--brand-soft);padding:4px 10px;border-radius:999px;flex:0 0 auto}
+.wash-steps{margin:12px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:7px}
+.wash-steps li{font-size:12.5px;color:var(--text);line-height:1.6;padding-left:2px}
+.wash-steps li::marker{color:var(--brand-ink,var(--brand));font-weight:700}
+.wash-tip{margin-top:12px;font-size:12px;color:var(--brand-ink,var(--brand));background:var(--brand-soft);border-radius:9px;padding:8px 10px;line-height:1.5}
 
 /* ============ v22 微信式右滑删除 ============ */
 .swipe-wrap{position:relative;overflow:hidden;border-radius:var(--radius);margin-bottom:11px;background:var(--danger)}
@@ -562,6 +584,12 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .chip.on,.list-mode button.on,.rec-sub button.on,.cat-sheet-tabs button.on,.theme-card.on{
   background:var(--brand);color:var(--on-brand);
 }
+/* v31 描边效果：所有黄色 CTA / 选中态统一暖炭黑细描边（参考「＋ 添加餐厅」按钮） */
+.btn.primary,.btn-block,.empty button,.import-entry.two .imp-batch,.fab,
+.chip.on,.pick-chip.on,.rec-sub button.on,.list-mode button.on,.cat-sheet-tabs button.on,
+.cal-cell.on,.toast-act,.place-reroll{
+  border:1px solid var(--brand-ink,#30302C);
+}
 /* 触控区域≥44px：可见尺寸不变，用透明内边距扩大 */
 .chip{min-height:34px}
 .fav,.del{position:relative}
@@ -572,6 +600,8 @@ button:focus-visible,.setting-row:focus-visible{outline:2px solid #8FCBE8;outlin
 /* 内容切换淡入：页面/列表/详情，短距离、不跳动 */
 @keyframes v26FadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 #view>*{animation:v26FadeIn .2s ease-out both}
+/* v31 就地刷新（知识卡片展开）：整页不重跑淡入，只让卡片自身内容过渡 */
+#view.no-fade>*{animation:none}
 .sheet-body>*{animation:v26FadeIn .18s ease-out both}
 /* 结果列表局部淡入，避免整页反复跳动 */
 #recipeList .card{animation:v26FadeIn .18s ease-out both}
