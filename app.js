@@ -573,6 +573,7 @@ function migrate(){
       r.cookLog = legacy; changed = true;
     }
     if(!Array.isArray(r.images)){ r.images=[]; changed=true; }
+    if(typeof r.cover!=='string'){ r.cover=''; changed=true; } /* v34 缩略图：默认图标或自传照片 */
     if(typeof r.sourceUrl!=='string'){ r.sourceUrl=''; changed=true; }
     if(typeof r.sourcePlatform!=='string'){ r.sourcePlatform=''; changed=true; }
     if(typeof r.sourceText!=='string'){ r.sourceText=''; changed=true; }
@@ -692,12 +693,15 @@ function filteredRecipes(){
 function tagLabels(r){ return (r.methods||[]).concat((r.foods||[]).map(leaf)).concat(r.tags||[]); }
 function cardHTML(r){
   var c = iconFor(r);
+  var thumbInner = r.cover
+    ? '<img class="thumb-img" src="'+esc(r.cover)+'" alt="">'
+    : c.emoji;
   var tags = tagLabels(r).slice(0,3).map(function(t){ return '<span class="tag">'+esc(t)+'</span>'; }).join('');
   if(r.cookCount>0) tags += '<span class="tag cooked">做过 '+Number(r.cookCount)+' 次</span>';
   return '<div class="swipe-wrap" data-swipe-id="'+esc(r.id)+'">'+
     '<button type="button" class="swipe-del" data-act="swipe-del" data-id="'+esc(r.id)+'" aria-label="删除这道食谱">删除</button>'+
     '<article class="card" data-act="open" data-id="'+esc(r.id)+'">'+
-      '<div class="thumb" style="background:'+c.bg+'">'+c.emoji+'</div>'+
+      '<div class="thumb'+(r.cover?' has-img':'')+'" style="background:'+c.bg+'">'+thumbInner+'</div>'+
       '<div class="card-body"><h3>'+esc(r.title)+'</h3>'+
       '<div class="meta">'+esc(r.minutes||'—')+' 分钟 · '+esc(r.baseServings||2)+' 人份 · '+esc(methodText(r))+'</div>'+
       '<div class="tags">'+tags+'</div></div>'+
@@ -899,8 +903,12 @@ function dayDetailHTML(){
   if((day.recipes||[]).length){
     html += '<div class="panel">'+day.recipes.map(function(it){
       var r = recipeById(it.recipeId);
+      /* v34: 菜名可点开对应食谱详情；已删除的菜名保留纯文本 */
+      var titleHtml = r
+        ? '<button type="button" class="log-title" data-act="open" data-id="'+esc(r.id)+'">'+esc(r.title)+'<span class="log-open">›</span></button>'
+        : '<b>'+esc(it.title)+'</b><small>菜谱已删除</small>';
       return '<div class="log-row">'+
-        '<div class="log-main"><b>'+esc(r?r.title:it.title)+'</b>'+(r?'':'<small>菜谱已删除</small>')+
+        '<div class="log-main">'+titleHtml+
         '<div class="log-sub">'+esc(r?methodText(r):'')+'</div></div>'+
         '<div class="stepper tiny"><button type="button" data-act="log-serv-minus" data-v="'+esc(it.key)+'">−</button>'+
         '<span>'+it.servings+' 人份</span><button type="button" data-act="log-serv-plus" data-v="'+esc(it.key)+'">+</button></div>'+
@@ -1449,8 +1457,9 @@ function pickerListHTML(q){
   if(!arr.length) return '<div class="empty slim"><p>没找到这道菜</p></div>';
   return arr.map(function(r){
     var c = iconFor(r);
+    var pThumb = r.cover ? '<img class="thumb-img" src="'+esc(r.cover)+'" alt="">' : c.emoji;
     return '<div class="pick-row" data-act="picker-pick" data-id="'+esc(r.id)+'">'+
-      '<span class="thumb" style="background:'+c.bg+'">'+c.emoji+'</span>'+
+      '<span class="thumb'+(r.cover?' has-img':'')+'" style="background:'+c.bg+'">'+pThumb+'</span>'+
       '<span class="pick-body"><b>'+esc(r.title)+'</b><small>'+esc(methodText(r))+' · 基准 '+esc(r.baseServings||2)+' 人份</small></span>'+
       '<span class="pick-add">＋</span></div>';
   }).join('');
@@ -2379,6 +2388,13 @@ function meNoteHTML(key, title, text){
       '<span>'+esc(title)+'</span><span class="fold-arrow">'+(open?'收起':'展开')+' ›</span></button>'+
     (open ? '<div class="note">'+text+'</div>' : '');
 }
+/* v34 折叠整个设置块：换肤 / 分类管理，默认收起 */
+function meFoldPanelHTML(key, title, panelInner){
+  var open = !!(ui.meNoteOpen && ui.meNoteOpen[key]);
+  return '<button type="button" class="section-title fold-head'+(open?' open':'')+'" data-act="me-note" data-v="'+key+'" aria-expanded="'+open+'">'+
+      '<span>'+esc(title)+'</span><span class="fold-arrow">'+(open?'收起':'展开')+' ›</span></button>'+
+    (open ? '<div class="panel">'+panelInner+'</div>' : '');
+}
 function meHTML(){
   var fav = state.recipes.filter(function(r){return r.favorite;}).length;
   var left = state.checklist.filter(function(x){return !x.done;}).length;
@@ -2414,10 +2430,10 @@ function meHTML(){
       '<div class="setting-row" data-act="import"><div>从文件恢复<small>导入之前导出的备份，会覆盖现有数据</small></div><span class="go">导入 ›</span></div>'+
       '<div class="setting-row" data-act="restore"><div>补回示例食谱<small>补进新增的示例菜，不改动你自己的菜</small></div><span class="go">恢复 ›</span></div>'+
     '</div>'+
-    '<div class="section-title">外观</div>'+
-    '<div class="panel"><div class="setting-row" data-act="theme-open"><div>换肤<small>挑一套配色，一键切换整个 App 的外观</small></div><span class="go">'+(themeById(theme.id)||THEMES[0]).emoji+' '+(themeById(theme.id)||THEMES[0]).name+' ›</span></div></div>'+
-    '<div class="section-title">分类管理</div>'+
-    '<div class="panel"><div class="setting-row" data-act="cat-manage"><div>编辑食材分类与制作方式<small>大类、细分、做法都能自己增减和改名</small></div><span class="go">管理 ›</span></div></div>'+
+    meFoldPanelHTML('theme','外观',
+      '<div class="setting-row" data-act="theme-open"><div>换肤<small>挑一套配色，一键切换整个 App 的外观</small></div><span class="go">'+(themeById(theme.id)||THEMES[0]).emoji+' '+(themeById(theme.id)||THEMES[0]).name+' ›</span></div>')+
+    meFoldPanelHTML('catmgr','分类管理',
+      '<div class="setting-row" data-act="cat-manage"><div>编辑食材分类与制作方式<small>大类、细分、做法都能自己增减和改名</small></div><span class="go">管理 ›</span></div>')+
     meNoteHTML('cat','分类说明','每道菜可以同时挂多个食材分类（大类 / 细分，如「猪肉 / 五花肉」）和多个制作方式（如「电饭锅」「煎炸」）。两个维度可叠加筛选。')+
     meNoteHTML('data','关于数据','默认只保存在当前设备的浏览器里。开启上面的 GitHub 云同步后，数据会存进你自己的私有 Gist，所有设备读写同一份；分享链接是只读的，拿到的人改不了你的数据。清理浏览器数据会清掉本机记录和 Token，建议偶尔导出一份备份。')+
     '<div class="section-title">危险操作</div>'+
@@ -2493,7 +2509,9 @@ function themeSheetHTML(){
     '</div>';
 }
 
-function render(silent){
+/* v35: silent 参数保留兼容但不再需要（默认无整页动画）。
+   pageIn=true 仅用于切换底部 tab 时的一次轻微淡入，无位移。 */
+function render(silent, pageIn){
   var tb = document.getElementById('tabbar'), fb = document.getElementById('fab'); /* fb 保留兼容：元素已移除时为 null */
   if(ui.share){
     document.getElementById('topbar').innerHTML = '<h1>朋友分享的食谱盒子</h1><div class="sub">只读浏览 · 不会改动对方的任何数据</div>';
@@ -2505,8 +2523,7 @@ function render(silent){
   if(tb) tb.classList.remove('hide');
   document.getElementById('topbar').innerHTML = topbarHTML();
   var v = document.getElementById('view');
-  /* v31 就地刷新（卡片展开/收起）不重跑整页淡入，避免闪动 */
-  v.classList.toggle('no-fade', !!silent);
+  v.classList.toggle('ui-page-in', !!pageIn);
   v.innerHTML = ui.tab==='recipes' ? recipesHTML() :
                 ui.tab==='list' ? listHTML() :
                 ui.tab==='record' ? recordHTML() :
@@ -2624,7 +2641,10 @@ function detailBodyHTML(){
             '<span class="nutri-src">'+esc(t.foods.slice(0,3).join('、'))+'</span></div>';
         }).join('')+'</div>'
       : '<div class="hint tight" style="margin:-2px 0 6px">这道菜的主料暂未匹配到营养标签——不是所有食材都有对应条目，属正常情况。</div>');
-  return '<div class="hero"><div class="emoji" style="background:'+c.bg+'">'+c.emoji+'</div>'+
+  var heroPic = r.cover
+    ? '<div class="emoji has-img"><img class="hero-img" src="'+esc(r.cover)+'" alt=""></div>'
+    : '<div class="emoji" style="background:'+c.bg+'">'+c.emoji+'</div>';
+  return '<div class="hero">'+heroPic+
       '<h2>'+esc(r.title)+'</h2><div class="meta">'+esc(r.minutes||'—')+' 分钟 · '+esc(methodText(r))+' · '+groups.main.length+' 种食材 / '+groups.se.length+' 种调味料</div>'+
       '<div class="tags">'+tags+'</div></div>'+
     '<div class="serv"><div class="lab">做几人份<small>食材用量会跟着变</small></div>'+
@@ -2714,6 +2734,13 @@ function fillFood2(){
     return '<option value="'+esc(it)+'">'+esc(it)+'</option>';
   }).join('');
 }
+/* v34 封面预览：有照片显示照片，否则显示分类默认图标 */
+function formCoverPreview(r){
+  var c = iconFor(r || {});
+  return r && r.cover
+    ? '<img class="cover-preview-img" src="'+esc(r.cover)+'" alt="封面预览">'
+    : '<span class="cover-preview-ph" style="background:'+c.bg+'">'+c.emoji+'</span>';
+}
 function formHTML(r){
   var isEdit = !!r;
   r = r || {title:'',minutes:'',baseServings:2,tags:[],note:'',foods:[],methods:[],ingredients:[{n:'',q:'',u:''}],steps:['']};
@@ -2733,6 +2760,16 @@ function formHTML(r){
       '<button type="button" data-act="form-save" data-id="'+esc(isEdit?r.id:'')+'">保存</button>'+
     '</div><div class="sheet-body">'+
       '<div class="form-group"><label>菜名</label><input class="field" id="f-title" placeholder="比如：番茄炒蛋" value="'+esc(r.title)+'"></div>'+
+      '<div class="form-group"><label>封面图片 <span style="font-weight:400">· 默认图标，也可上传自己的照片</span></label>'+
+        '<div class="cover-pick">'+
+          '<div class="cover-preview" id="coverPreview">'+formCoverPreview(r)+'</div>'+
+          '<div class="cover-actions">'+
+            '<button type="button" class="btn" data-act="form-cover-pick">📷 上传照片</button>'+
+            (r.cover ? '<button type="button" class="btn" data-act="form-cover-clear">用默认图标</button>' : '')+
+          '</div>'+
+        '</div>'+
+        '<input type="hidden" id="f-cover" value="'+esc(r.cover||'')+'">'+
+      '</div>'+
       '<div class="form-group field-row"><div><label>耗时（分钟）</label><input class="field" id="f-min" type="number" inputmode="numeric" min="0" value="'+esc(r.minutes)+'"></div>'+
         '<div><label>基准份数（标准成人）</label><input class="field" id="f-serv" type="number" inputmode="numeric" min="1" value="'+esc(r.baseServings||2)+'"></div></div>'+
       '<div class="form-group"><label>食材分类（可多选，选到细分）</label>'+
@@ -2756,6 +2793,37 @@ function formHTML(r){
     '</div>';
 }
 function openForm(id){ openSheet(formHTML(id?recipeById(id):null)); }
+/* v34 表单里上传封面：不重绘整张表单，避免丢失已填字段 */
+function pickFormCover(){
+  var inp = document.createElement('input');
+  inp.type='file'; inp.accept='image/*';
+  inp.onchange = function(){
+    var f = inp.files && inp.files[0];
+    if(!f) return;
+    compressImage(f, function(data){
+      if(!data){ toast('图片读取失败'); return; }
+      var hid = document.getElementById('f-cover');
+      if(hid) hid.value = data;
+      var prev = document.getElementById('coverPreview');
+      if(prev) prev.innerHTML = '<img class="cover-preview-img" src="'+esc(data)+'" alt="封面预览">';
+      var acts = prev ? prev.parentNode.querySelector('.cover-actions') : null;
+      if(acts && !acts.querySelector('[data-act="form-cover-clear"]')){
+        acts.insertAdjacentHTML('beforeend','<button type="button" class="btn" data-act="form-cover-clear">用默认图标</button>');
+      }
+      toast('封面照片已选好');
+    });
+  };
+  inp.click();
+}
+function clearFormCover(){
+  var hid = document.getElementById('f-cover');
+  if(hid) hid.value = '';
+  var prev = document.getElementById('coverPreview');
+  if(prev) prev.innerHTML = formCoverPreview({});
+  var clearBtn = document.querySelector('[data-act="form-cover-clear"]');
+  if(clearBtn) clearBtn.remove();
+  toast('已改用默认图标');
+}
 function collectForm(id){
   var title = (document.getElementById('f-title').value||'').trim();
   if(!title){ toast('先给这道菜起个名字'); document.getElementById('f-title').focus(); return; }
@@ -2772,8 +2840,10 @@ function collectForm(id){
   for(var j=0;j<srows.length;j++){ var s = srows[j].value.trim(); if(s) steps.push(s); }
   if(!ingredients.length && !steps.length){ toast('至少填一样食材或一步做法'); return; }
   var tags = (document.getElementById('f-tags').value||'').split(/[,，]/).map(function(t){return t.trim();}).filter(Boolean);
+  var coverEl = document.getElementById('f-cover');
   var data = {
     title:title,
+    cover:coverEl ? (coverEl.value||'') : '',
     minutes:Number(document.getElementById('f-min').value)||0,
     baseServings:Math.max(1, Number(document.getElementById('f-serv').value)||2),
     foods:hiddenArr('f-foods'),
@@ -3347,7 +3417,7 @@ document.addEventListener('click', function(e){
       if(ui.tabHistory[ui.tabHistory.length-1]!==to) ui.tabHistory.push(to);
       if(ui.tabHistory.length>20) ui.tabHistory.shift();
     }
-    ui.tab = to; window.scrollTo(0,0); render(); return;
+    ui.tab = to; window.scrollTo(0,0); render(false, true); return;
   }
   /* ---- v12 好吃餐厅 ---- */
   if(act==='rec-sub'){ ui.recSub = v; if(v==='places') ui.placeRandom={}; window.scrollTo(0,0); render(); return; }
@@ -3530,6 +3600,8 @@ document.addEventListener('click', function(e){
     if(at>-1) ms.splice(at,1); else ms.push(v);
     setHidden('f-methods', ms); drawMethodChips(); return;
   }
+  if(act==='form-cover-pick'){ pickFormCover(); return; }
+  if(act==='form-cover-clear'){ clearFormCover(); return; }
   if(act==='form-save'){ collectForm(id||null); return; }
 
   if(act==='cal-prev' || act==='cal-next'){
